@@ -288,12 +288,16 @@ def parse(text):
 
 
 def main():
-    if os.path.isdir('/input'):
+    # The kit's process driver (grade-local --driver process) stands in for
+    # the /input and /output mounts with MAKEFUN_INPUT_DIR /
+    # MAKEFUN_OUTPUT_DIR; the server's docker sandbox mounts the real
+    # directories and leaves those variables unset.
+    in_dir = os.environ.get('MAKEFUN_INPUT_DIR') or None
+    out_dir = os.environ.get('MAKEFUN_OUTPUT_DIR') or None
+    if in_dir is None and os.path.isdir('/input'):
         in_dir, out_dir = '/input', '/output'
-    elif os.path.isdir('input'):
+    elif in_dir is None and os.path.isdir('input'):
         in_dir, out_dir = 'input', 'output'
-    else:
-        in_dir = out_dir = None
     if in_dir is None:
         # Local debugging fallback only: stdin -> stdout.
         boards = parse(sys.stdin.read())
